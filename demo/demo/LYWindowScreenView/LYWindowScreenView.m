@@ -19,6 +19,8 @@
 @property (nonatomic, weak) UIViewController *controller;
 @property (nonatomic, copy) dispatch_block_t showCompleted;
 @property (nonatomic, strong) NSArray<Class> *pagesClass;
+@property (nonatomic, copy) NSString *viewIdentifier;
+@property (nonatomic, copy) NSString *waitIdentifier;
 
 @end
 
@@ -30,6 +32,7 @@
 @interface LYWindowScreenView ()
 @property (nonatomic, strong) NSMutableArray *arrayWaitViews;
 @property (nonatomic, strong) NSMutableArray *arrayAliveViews;
+@property (nonatomic, strong) NSMutableArray *arrayShowedIdentifier;
 
 @property (nonatomic, strong) UIView *currentView;
 @property (nonatomic, assign) BOOL bViewWillDisappear;
@@ -69,6 +72,7 @@ static BOOL _hideAllAlert = NO;
     if (self) {
         self.arrayWaitViews = [NSMutableArray array];
         self.arrayAliveViews = [NSMutableArray array];
+        self.arrayShowedIdentifier = [NSMutableArray array];
         self.bViewWillDisappear = NO;
         self.bViewWillAppear = NO;
     }
@@ -133,6 +137,18 @@ static BOOL _hideAllAlert = NO;
                 controller:(UIViewController *)controller
                showCompleted:(dispatch_block_t)showCompleted
 {
+    [self addWindowScreenView:view pages:pages level:level keepAlive:keepAlive controller:controller identifier:nil waitIdentifier:nil showCompleted:showCompleted];
+}
+
++ (void)addWindowScreenView:(UIView *)view
+                       pages:(NSArray *)pages
+                      level:(NSInteger)level
+                  keepAlive:(BOOL)keepAlive
+                controller:(UIViewController *)controller
+                identifier:(NSString *)identifier
+            waitIdentifier:(NSString *)waitIdentifier
+               showCompleted:(dispatch_block_t)showCompleted
+{
     UIViewController *currentController = [UIViewController currentViewController];
     UIViewController *parentViewController = currentController.parentViewController;
     
@@ -142,11 +158,15 @@ static BOOL _hideAllAlert = NO;
 
     if ([self shareInstance].currentView == nil &&
         ([self isMemberOfClass:currentController.class pages:pages] ||
-         [self isMemberOfClass:parentViewController.class pages:pages]))
+         [self isMemberOfClass:parentViewController.class pages:pages]) &&
+        (!waitIdentifier || [[self shareInstance].arrayShowedIdentifier containsObject:waitIdentifier]))
     {
         UIWindow *window = [UIApplication sharedApplication].delegate.window;
         NSAssert(window, @"检查window");
         [window addSubview:view];
+        if (identifier) {
+            [[self shareInstance].arrayShowedIdentifier addObject:identifier];
+        }
         [self shareInstance].keepAlive = keepAlive;
         [self shareInstance].pagesClass = pages;
         [self shareInstance].currentView = view;
@@ -163,6 +183,8 @@ static BOOL _hideAllAlert = NO;
         model.showCompleted = showCompleted;
         model.controller = controller;
         model.bindPage = controller ? YES : NO;
+        model.viewIdentifier = identifier;
+        model.waitIdentifier = waitIdentifier;
         [[self shareInstance].arrayWaitViews addObject:model];
         [self addWaitShowNotification];
     }
@@ -350,7 +372,8 @@ static BOOL _hideAllAlert = NO;
     __block LYWindowScreenModel *model = nil;
     [[self shareInstance].arrayWaitViews enumerateObjectsUsingBlock:^(LYWindowScreenModel *obj, NSUInteger idx, BOOL * _Nonnull stop) {
         if (obj.pagesClass && obj.view) {
-            if ([self isMemberOfClass:page.class pages:obj.pagesClass]) {
+            if ([self isMemberOfClass:page.class pages:obj.pagesClass] &&
+                (!obj.waitIdentifier || [[self shareInstance].arrayShowedIdentifier containsObject:obj.waitIdentifier])) {
                 UIWindow *window = [UIApplication sharedApplication].delegate.window;
                 NSAssert(window, @"检查window");
                 [window addSubview:obj.view];
@@ -367,6 +390,9 @@ static BOOL _hideAllAlert = NO;
         }
     }];
     if (model) {
+        if (model.viewIdentifier) {
+            [[self shareInstance].arrayShowedIdentifier addObject:model.viewIdentifier];
+        }
         [[self shareInstance].arrayWaitViews removeObject:model];
         [self removeNotification];
     }
@@ -391,6 +417,7 @@ static BOOL _hideAllAlert = NO;
 + (void)removeAllQueueViews {
     [[self shareInstance].arrayAliveViews removeAllObjects];
     [[self shareInstance].arrayWaitViews removeAllObjects];
+    [[self shareInstance].arrayShowedIdentifier removeAllObjects];
     [[self shareInstance].currentView removeFromSuperview];
     [[self shareInstance] setCurrentView:nil];
     [self removeNotification];
