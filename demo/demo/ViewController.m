@@ -10,6 +10,8 @@
 #import "LYWindowScreenView.h"
 #import "ViewControllerTwo.h"
 #import "ViewControllerFour.h"
+#import "FeedTagView.h"
+#import "FeedTagModel.h"
 
 @interface ViewController ()
 @property (nonatomic, strong) UILabel *label1;
@@ -117,5 +119,55 @@
     [LYWindowScreenView removeFromSuperview:_label3];
     _label3 = nil;
 
+}
+
+- (IBAction)showTagPopup:(id)sender {
+    // Mode 1: Two-level tags
+    NSMutableArray *tags1 = [NSMutableArray array];
+    FeedTagModel *tag1_1 = [FeedTagModel new];
+    tag1_1.title = @"餐饮分类不合适";
+    tag1_1.tagId = @"1-1";
+
+    NSMutableArray *subTags1_1 = [NSMutableArray array];
+    NSArray *subtitles = @[@"中餐", @"西餐", @"日料", @"韩餐", @"火锅"];
+    for (int i = 0; i < subtitles.count; i++) {
+        FeedTagModel *subTag = [FeedTagModel new];
+        subTag.title = subtitles[i];
+        subTag.tagId = [NSString stringWithFormat:@"1-1-%d", i];
+        [subTags1_1 addObject:subTag];
+    }
+    tag1_1.subTags = subTags1_1;
+    [tags1 addObject:tag1_1];
+
+    FeedTagModel *tag1_2 = [FeedTagModel new];
+    tag1_2.title = @"工作距离不合适";
+    tag1_2.tagId = @"1-2";
+    tag1_2.subTags = @[]; // Example of a tag with no sub-tags in the first level
+    [tags1 addObject:tag1_2];
+
+    FeedTagView *tagView = [[FeedTagView alloc] initWithTags:tags1 selectedBlock:^(FeedTagModel *model) {
+        NSLog(@"Selected Tag: %@, ID: %@", model.title, model.tagId);
+    }];
+    tagView.frame = self.view.bounds;
+    [LYWindowScreenView addWindowScreenView:tagView page:self.class];
+
+    // To test Mode 2, you can create a new button and call this with tags2
+    /*
+    // Mode 2: Single-level tags
+    NSMutableArray *tags2 = [NSMutableArray array];
+    NSArray *titles = @[@"白班", @"两班倒", @"三班倒", @"夜班", @"做五休二", @"做六休一"];
+    for (int i = 0; i < titles.count; i++) {
+        FeedTagModel *tag = [FeedTagModel new];
+        tag.title = titles[i];
+        tag.tagId = [NSString stringWithFormat:@"2-%d", i];
+        [tags2 addObject:tag];
+    }
+
+    FeedTagView *tagView2 = [[FeedTagView alloc] initWithTags:tags2 selectedBlock:^(FeedTagModel *model) {
+        NSLog(@"Selected Tag: %@, ID: %@", model.title, model.tagId);
+    }];
+    tagView2.frame = self.view.bounds;
+    [LYWindowScreenView addWindowScreenView:tagView2 page:self.class];
+    */
 }
 @end

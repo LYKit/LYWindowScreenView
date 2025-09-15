@@ -49,6 +49,14 @@
                         <action selector="activity:" destination="-1" eventType="touchUpInside" id="G6n-sI-JfY"/>
                     </connections>
                 </button>
+                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="aBc-De-Fgh">
+                    <rect key="frame" x="150" y="220" width="114" height="36"/>
+                    <fontDescription key="fontDescription" type="system" pointSize="20"/>
+                    <state key="normal" title="Show Tag Popup"/>
+                    <connections>
+                        <action selector="showTagPopup:" destination="-1" eventType="touchUpInside" id="iJk-Lm-Nop"/>
+                    </connections>
+                </button>
             </subviews>
             <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
             <constraints>
@@ -60,6 +68,8 @@
                 <constraint firstItem="2Pg-gz-Ag4" firstAttribute="top" secondItem="LUk-ZI-KqV" secondAttribute="bottom" id="h4N-Uz-hLu"/>
                 <constraint firstItem="LUk-ZI-KqV" firstAttribute="top" secondItem="t09-Fg-ag1" secondAttribute="bottom" id="lHG-F1-OcS"/>
                 <constraint firstItem="t09-Fg-ag1" firstAttribute="top" secondItem="HOc-kE-omh" secondAttribute="top" constant="20" id="q9M-WD-hIS"/>
+                <constraint firstItem="aBc-De-Fgh" firstAttribute="top" secondItem="2Pg-gz-Ag4" secondAttribute="bottom" constant="20" id="xYz-Ab-CdE"/>
+                <constraint firstItem="aBc-De-Fgh" firstAttribute="centerX" secondItem="9bi-AB-n7D" secondAttribute="centerX" id="yXz-Ba-DcE"/>
             </constraints>
             <viewLayoutGuide key="safeArea" id="HOc-kE-omh"/>
             <point key="canvasLocation" x="138" y="121"/>
